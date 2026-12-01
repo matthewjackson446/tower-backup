@@ -1,0 +1,19 @@
+<?xml version="1.0"?>
+<Container version="2">
+  <Name>Tower-Backup</Name>
+  <Repository>tower-backup:0.1.0</Repository>
+  <Registry/>
+  <Network>bridge</Network>
+  <Privileged>false</Privileged>
+  <Overview>Private-network backup management using Duplicacy CLI. Build the local image first; no public registry image is assumed. Configure source mounts, private IP binding and ALLOWED_HOSTS. No application login: never expose to the public internet.</Overview>
+  <Category>Backup:</Category>
+  <WebUI>http://[IP]:3876/</WebUI>
+  <Icon/>
+  <ExtraParams>--read-only --cap-drop ALL --cap-add DAC_READ_SEARCH --security-opt no-new-privileges:true --memory 1g --cpus 2 --pids-limit 128 --tmpfs /tmp:rw,noexec,nosuid,size=64m --restart unless-stopped -p 127.0.0.1:3876:8080</ExtraParams>
+  <Config Name="State" Target="/state" Default="/mnt/user/appdata/tower-backup/state" Mode="rw" Description="Private configuration and credentials. Never share this directory." Type="Path" Display="always" Required="true" Mask="false">/mnt/user/appdata/tower-backup/state</Config>
+  <Config Name="Restores" Target="/restores" Default="/mnt/user/appdata/tower-backup/restores" Mode="rw" Description="Isolated restore output." Type="Path" Display="always" Required="true" Mask="false">/mnt/user/appdata/tower-backup/restores</Config>
+  <Config Name="Backup source" Target="/sources" Default="" Mode="ro" Description="Choose an existing share or folder to back up. Keep read-only." Type="Path" Display="always" Required="true" Mask="false"/>
+  <Config Name="Allowed hosts" Target="ALLOWED_HOSTS" Default="localhost,127.0.0.1" Mode="" Description="Add the private IP or hostname used in your browser. Also update the -p address in Extra Parameters." Type="Variable" Display="always" Required="true" Mask="false">localhost,127.0.0.1</Config>
+  <Config Name="Source roots" Target="SOURCE_ROOTS" Default="[&quot;/sources&quot;]" Mode="" Description="JSON list matching read-only container source mounts." Type="Variable" Display="advanced" Required="true" Mask="false">["/sources"]</Config>
+  <Config Name="Timezone" Target="TZ" Default="UTC" Mode="" Description="IANA timezone for initial setup; editable later in Settings." Type="Variable" Display="always" Required="true" Mask="false">UTC</Config>
+</Container>

@@ -1,0 +1,16 @@
+*
+!Dockerfile
+!download_cli.py
+!runtime_config.py
+!connections.py
+!management.py
+!app.py
+!app.js
+!index.html
+!style.css
+!icon.svg
+!icon.png
+!LICENSE
+!THIRD_PARTY_NOTICES.md
+!licenses/
+!licenses/**

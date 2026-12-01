@@ -1,0 +1,48 @@
+# Python and local tools
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+.pytest_cache/
+.vscode/
+.idea/
+
+# Credentials and private configuration: never commit
+.env
+.env.*
+!.env.example
+credentials.json
+**/credentials.json
+one-token.json
+**/one-token.json
+*-token.json
+connection-secrets/
+**/connection-secrets/
+keyring
+licenses.json
+duplicacy.json
+original-duplicacy.json
+secrets/
+**/secrets/
+*.pem
+*.key
+
+# Runtime state, logs, restored files and backup data
+state/
+preview-state/
+restores/
+backups/
+logs/
+cache/
+.duplicacy/
+*.log
+*.tar
+*.tar.gz
+*.zip
+
+# Existing CLI binary is copied on the server during deployment
+/duplicacy
+
+# OS metadata
+.DS_Store
+Thumbs.db

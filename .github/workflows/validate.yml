@@ -1,0 +1,31 @@
+name: Validate
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  test:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          persist-credentials: false
+      - name: Backend tests
+        run: python3 -m unittest discover -s . -p 'test_*.py' -v
+      - name: UI state tests
+        run: |
+          node --check app.js
+          node test_progress_ui.cjs
+          node test_onboarding_ui.cjs
+      - name: Standalone image build
+        run: docker build -t tower-backup:ci .
+      - name: Offline backup and restore
+        run: >-
+          docker run --rm -i --network none --read-only
+          --cap-drop ALL --cap-add DAC_READ_SEARCH
+          --tmpfs /tmp:rw,noexec,nosuid,size=128m
+          --entrypoint python tower-backup:ci - < integration_storage.py

@@ -1,0 +1,46 @@
+services:
+  tower-backup:
+    build: .
+    image: tower-backup:0.1.0
+    container_name: Tower-Backup
+    restart: unless-stopped
+    read_only: true
+    cap_drop: [ALL]
+    cap_add: [DAC_READ_SEARCH]
+    security_opt: [no-new-privileges:true]
+    mem_limit: 1g
+    cpus: 2
+    pids_limit: 128
+    tmpfs:
+      - /tmp:rw,noexec,nosuid,size=64m
+    ports:
+      - "${BIND_ADDRESS:-127.0.0.1}:${PORT:-3876}:8080"
+    environment:
+      TZ: ${TZ:-UTC}
+      ALLOWED_HOSTS: ${ALLOWED_HOSTS:-localhost,127.0.0.1}
+      SOURCE_ROOTS: '["/sources"]'
+    volumes:
+      - type: bind
+        source: ${APPDATA_DIR:?Set APPDATA_DIR in .env}/state
+        target: /state
+        bind:
+          create_host_path: false
+      - type: bind
+        source: ${APPDATA_DIR:?Set APPDATA_DIR in .env}/restores
+        target: /restores
+        bind:
+          create_host_path: false
+      - type: bind
+        source: ${SOURCE_DIR:?Set SOURCE_DIR in .env}
+        target: /sources
+        read_only: true
+        bind:
+          create_host_path: false
+    logging:
+      driver: json-file
+      options:
+        max-size: 10m
+        max-file: "3"
+    labels:
+      net.unraid.docker.webui: "http://${BIND_ADDRESS:-127.0.0.1}:${PORT:-3876}/"
+      net.unraid.docker.icon: "http://${BIND_ADDRESS:-127.0.0.1}:${PORT:-3876}/icon.png"
