@@ -10,7 +10,9 @@ COPY runtime_config.py connections.py management.py app.py app.js index.html sty
 COPY LICENSE THIRD_PARTY_NOTICES.md /usr/share/doc/tower-backup/
 COPY licenses/ /usr/share/doc/tower-backup/licenses/
 ENV PYTHONDONTWRITEBYTECODE=1 PYTHONUNBUFFERED=1 TZ=UTC
-LABEL org.opencontainers.image.title="Tower Backup" org.opencontainers.image.version="0.1.0"
+ARG VERSION=0.1.0
+ARG REVISION=unknown
+LABEL org.opencontainers.image.title="Tower Backup" org.opencontainers.image.version=$VERSION org.opencontainers.image.revision=$REVISION org.opencontainers.image.source="https://github.com/matthewjackson446/tower-backup" org.opencontainers.image.licenses="MIT"
 EXPOSE 8080
 HEALTHCHECK --interval=60s --timeout=5s CMD python -c "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8080/api/status', timeout=3)" || exit 1
 CMD ["python", "/app/app.py"]

@@ -1,14 +1,16 @@
 <?xml version="1.0"?>
 <Container version="2">
   <Name>Tower-Backup</Name>
-  <Repository>tower-backup:0.1.0</Repository>
-  <Registry/>
+  <Repository>ghcr.io/matthewjackson446/tower-backup:0.1.0</Repository>
+  <Registry>https://github.com/matthewjackson446/tower-backup/pkgs/container/tower-backup</Registry>
+  <Support>https://github.com/matthewjackson446/tower-backup/issues</Support>
+  <Project>https://github.com/matthewjackson446/tower-backup</Project>
   <Network>bridge</Network>
   <Privileged>false</Privileged>
-  <Overview>Private-network backup management using Duplicacy CLI. Build the local image first; no public registry image is assumed. Configure source mounts, private IP binding and ALLOWED_HOSTS. No application login: never expose to the public internet.</Overview>
+  <Overview>Private-network backup management using Duplicacy CLI. Version 0.1.0 for x86-64 Unraid. Configure source mounts, private IP binding and ALLOWED_HOSTS. No application login: never expose to the public internet.</Overview>
   <Category>Backup:</Category>
   <WebUI>http://[IP]:3876/</WebUI>
-  <Icon/>
+  <Icon>https://raw.githubusercontent.com/matthewjackson446/tower-backup/v0.1.0/icon.png</Icon>
   <ExtraParams>--read-only --cap-drop ALL --cap-add DAC_READ_SEARCH --security-opt no-new-privileges:true --memory 1g --cpus 2 --pids-limit 128 --tmpfs /tmp:rw,noexec,nosuid,size=64m --restart unless-stopped -p 127.0.0.1:3876:8080</ExtraParams>
   <Config Name="State" Target="/state" Default="/mnt/user/appdata/tower-backup/state" Mode="rw" Description="Private configuration and credentials. Never share this directory." Type="Path" Display="always" Required="true" Mask="false">/mnt/user/appdata/tower-backup/state</Config>
   <Config Name="Restores" Target="/restores" Default="/mnt/user/appdata/tower-backup/restores" Mode="rw" Description="Isolated restore output." Type="Path" Display="always" Required="true" Mask="false">/mnt/user/appdata/tower-backup/restores</Config>

@@ -6,4 +6,5 @@ if [ ! -f .env ]; then
   exit 1
 fi
 docker compose config --quiet
-docker compose up -d --build
+docker compose pull
+docker compose up -d

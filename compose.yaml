@@ -1,7 +1,6 @@
 services:
   tower-backup:
-    build: .
-    image: tower-backup:0.1.0
+    image: ghcr.io/matthewjackson446/tower-backup:0.1.0
     container_name: Tower-Backup
     restart: unless-stopped
     read_only: true

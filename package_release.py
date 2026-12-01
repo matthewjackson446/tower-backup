@@ -5,7 +5,8 @@ import sys
 import zipfile
 
 root = Path(__file__).resolve().parent
-destination = Path(sys.argv[1]).resolve() if len(sys.argv) > 1 else root.parent / 'tower-backup-0.1.0-source.zip'
+version = (root/'VERSION').read_text().strip()
+destination = Path(sys.argv[1]).resolve() if len(sys.argv) > 1 else root.parent / f'tower-backup-{version}-source.zip'
 names = (root/'release-files.txt').read_text(encoding='utf-8').splitlines()
 if len(set(names)) != len(names): raise SystemExit('Duplicate release file.')
 with zipfile.ZipFile(destination, 'w', compression=zipfile.ZIP_DEFLATED) as archive:
@@ -15,7 +16,7 @@ with zipfile.ZipFile(destination, 'w', compression=zipfile.ZIP_DEFLATED) as arch
             raise SystemExit('Unsafe release path.')
         source = root / name
         if source.is_symlink() or not source.is_file(): raise SystemExit('Missing or linked release file: '+name)
-        entry = zipfile.ZipInfo('tower-backup-0.1.0/'+name, (2026,12,1,0,0,0))
+        entry = zipfile.ZipInfo(f'tower-backup-{version}/'+name, (2026,12,1,0,0,0))
         entry.external_attr = (0o100755 if name.endswith('.sh') else 0o100644) << 16
         entry.compress_type = zipfile.ZIP_DEFLATED
         archive.writestr(entry, source.read_bytes())

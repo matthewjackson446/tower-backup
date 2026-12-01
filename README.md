@@ -6,8 +6,9 @@ An independent, self-hosted dashboard for Duplicacy CLI. Connect your own storag
 choose folders, schedule backups, inspect logs and restore into an isolated directory.
 
 **0.1.0 is an early release for trusted private networks.** There is no application
-login. Read [SECURITY.md](SECURITY.md). No public container image or Unraid Community
-Applications listing is assumed: build this source yourself.
+login. Read [SECURITY.md](SECURITY.md). Versioned images are published to
+ghcr.io/matthewjackson446/tower-backup. This is a manual Unraid installation,
+not a Community Applications listing.
 
 ## Features
 
@@ -28,7 +29,7 @@ sources and destinations are immutable to preserve recovery history.
 Linux Docker and Compose v2, an existing source folder, persistent appdata, and
 provider credentials. The build downloads official Duplicacy CLI 3.2.5 and verifies
 a pinned SHA-256. No existing Duplicacy container or paid web application is needed.
-Downloads support x86_64 and ARM64; integration testing is on x86_64. ARM64 is untested.
+The published release supports linux/amd64 (x86-64 Unraid). ARM64 is not released.
 
 ## Install with Docker Compose
 
@@ -40,7 +41,7 @@ Downloads support x86_64 and ARM64; integration testing is on x86_64. ARM64 is u
 4. Keep BIND_ADDRESS=127.0.0.1 for host-local use. For remote access use the server's
    VPN/private management address and include that address or hostname in ALLOWED_HOSTS.
    Restrict VPN access. Do not bind publicly or on an unrestricted shared LAN.
-5. Run `docker compose config --quiet`, then `docker compose up -d --build`
+5. Run `docker compose config --quiet`, then `docker compose pull && docker compose up -d`
    (or `sh deploy.sh`). Open port 3876 on the configured address.
 
 Sources are read-only; state and restores are writable. Missing bind directories
@@ -73,9 +74,11 @@ CLI operation before skipping subsequent steps.
 
 ## Unraid
 
-Build with `docker build -t tower-backup:0.1.0 .`. Copy `unraid/Tower-Backup.xml`
-into Unraid's Docker user-template directory, then select it under Docker / Add
-Container / Template. Set source and appdata paths.
+Download Tower-Backup.xml from the [v0.1.0 release](https://github.com/matthewjackson446/tower-backup/releases/tag/v0.1.0).
+Copy it to /boot/config/plugins/dockerMan/templates-user/my-Tower-Backup.xml
+on Unraid, then select it under Docker / Add Container / Template.
+Set source and appdata paths. The template pulls
+ghcr.io/matthewjackson446/tower-backup:0.1.0; no local build is required.
 
 In Advanced View, change the -p address in Extra Parameters from localhost to your
 private management/VPN IP, and set Allowed hosts to the address/hostname used by
@@ -83,8 +86,7 @@ the browser. Leave Privileged disabled and sources read-only. The template does
 not publish to every interface by default. Do not manage one container through
 both Compose and the template.
 
-Set the template Icon field to your private app URL plus `/icon.png`; Unraid can
-cache it after startup. The SVG is the browser favicon. This manual template is
+The template includes a versioned icon URL. This manual template is
 not a Community Applications listing. External Unraid notifications are not
 installed automatically by this package.
 
@@ -101,8 +103,9 @@ settings does not start immediate catch-up. Preserve private appdata, storage
 passwords and provider recovery credentials; configuration export is not a complete
 recovery bundle.
 
-For upgrades, wait until idle, back up appdata privately, then rebuild/recreate
-with the same mounts. Do not delete volumes. Earlier private installations can
+For upgrades, wait until idle, back up appdata privately, then select the desired release tag and pull/recreate
+with the same mounts. Release tags are fixed; latest follows the newest release.
+Keep the previous tag and pre-upgrade appdata copy for rollback. Do not delete volumes. Earlier private installations can
 retain config and repository state but must explicitly configure source mounts,
 allowed hosts and optional CREDENTIALS_PATH for imported credentials. No other
 application's configuration or schedules are changed automatically. Prevent

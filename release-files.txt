@@ -34,3 +34,6 @@ test_management.py
 test_onboarding_ui.cjs
 test_progress_ui.cjs
 unraid/Tower-Backup.xml
+.github/workflows/release.yml
+VERSION
+CHANGELOG.md

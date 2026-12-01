@@ -1,0 +1,62 @@
+name: Release
+on:
+  push:
+    tags: ['v*']
+permissions:
+  contents: read
+concurrency:
+  group: release
+  cancel-in-progress: false
+jobs:
+  publish:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    permissions:
+      contents: write
+      packages: write
+    env:
+      IMAGE: ghcr.io/matthewjackson446/tower-backup
+      GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          persist-credentials: false
+      - name: Check release version
+        run: |
+          VERSION=$(cat VERSION)
+          [[ "$VERSION" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]]
+          test "$GITHUB_REF_NAME" = "v$VERSION"
+          echo "VERSION=$VERSION" >> "$GITHUB_ENV"
+          grep -F "$IMAGE:$VERSION" compose.yaml
+          grep -F "$IMAGE:$VERSION" unraid/Tower-Backup.xml
+      - name: Test
+        run: |
+          python3 -m unittest discover -s . -p 'test_*.py' -v
+          node --check app.js
+          node test_progress_ui.cjs
+          node test_onboarding_ui.cjs
+      - name: Build versioned image
+        run: |
+          docker build --platform linux/amd64 --build-arg VERSION="$VERSION" --build-arg REVISION="$GITHUB_SHA" -t "$IMAGE:$VERSION" .
+      - name: Verify offline backup and restore
+        run: |
+          docker run --rm -i --network none --read-only --cap-drop ALL --cap-add DAC_READ_SEARCH --tmpfs /tmp:rw,noexec,nosuid,size=128m --entrypoint python "$IMAGE:$VERSION" - < integration_storage.py
+      - name: Package release
+        run: |
+          mkdir dist
+          python3 package_release.py "dist/tower-backup-$VERSION-source.zip"
+          cp unraid/Tower-Backup.xml dist/
+          docker save "$IMAGE:$VERSION" | gzip > "dist/tower-backup-$VERSION-linux-amd64.tar.gz"
+          (cd dist && sha256sum *.tar.gz Tower-Backup.xml > SHA256SUMS)
+      - name: Publish container
+        env:
+          REGISTRY_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          echo "$REGISTRY_TOKEN" | docker login ghcr.io -u "$GITHUB_ACTOR" --password-stdin
+          docker push "$IMAGE:$VERSION"
+          docker tag "$IMAGE:$VERSION" "$IMAGE:latest"
+          docker push "$IMAGE:latest"
+          docker logout ghcr.io
+      - name: Publish GitHub release
+        run: |
+          gh release create "$GITHUB_REF_NAME" dist/* --verify-tag --title "Tower Backup $VERSION" --notes-file CHANGELOG.md
